@@ -8,11 +8,16 @@ const count=n=>Math.max(1,Math.min(20,Math.round(Number(n)||1)));
 export function bookStoredItem(entry,options){const saved=options.items?.[entry.id]||{},changed=saved.word&&saved.word!==entry.word;return {...saved,word:entry.word,...(changed?{targetIdx:entry.targetIdx,mapping:null,characters:{},cells:{}}:{}),...(saved.targetIdx>=entry.word.length?{targetIdx:entry.targetIdx,mapping:null}:{})};}
 export function bookItem(entry,options){const saved=bookStoredItem(entry,options),mode=saved.mode??options.defaultMode??(options.worksheetType==='parts'||(!options.worksheetType&&options.contentMode==='character')?'parts':'trace');return {targetIdx:entry.targetIdx,styles:mode==='parts'?{0:'black',1:'gray'}:{},...saved,mode};}
 export function bookCount(entry,options){return count(bookItem(entry,options).repetitions??options.repetitions)}
+const BOOK_RULE_MODES=new Set(['model','trace','gray','blank','parts']);
 export function bookCells(entry,options){
  const cfg=bookItem(entry,options),times=bookCount(entry,options),syllables=entry.pinyin.split(/\s+/),cells=[];
  const indices=options.contentMode==='character'?[cfg.targetIdx]:[...entry.word].map((_,i)=>i);
- for(let n=0;n<times;n++)for(const i of indices){const target=i===cfg.targetIdx;let mode=target?cfg.mode:'model';if(options.showModel&&n===0)mode='model';if(options.blankLast&&n===times-1&&target)mode='blank';
- cells.push({char:entry.word[i],pinyin:syllables[i]||'',target,mode,styles:target?cfg.styles:{},mapping:target?cfg.mapping:undefined,showZhuyin:options.showZhuyin,...cfg.characters?.[i],...cfg.cells?.[`${n}:${i}`],entryId:entry.id,repeat:n,charIndex:i,key:`${n}:${i}`});}return cells;
+ // 整張「每一次的提示」範本（repeatRules）：沒有另外設定提示的語詞，第 n 次照範本
+ const ownMode=bookStoredItem(entry,options).mode!=null,rules=!ownMode&&options.repeatRules&&typeof options.repeatRules==='object'?options.repeatRules:null;
+ for(let n=0;n<times;n++)for(const i of indices){const target=i===cfg.targetIdx,rule=target&&rules?rules[n]:null;let mode=target?cfg.mode:'model',styles=target?cfg.styles:{};
+  if(rule&&BOOK_RULE_MODES.has(rule.mode)){mode=rule.mode;styles=rule.mode==='parts'?Object.fromEntries(Array.from({length:8},(_,g)=>[g,g===0?(rule.firstStyle||'black'):(rule.otherStyle||'gray')])):{};}
+  else{if(options.showModel&&n===0)mode='model';if(options.blankLast&&n===times-1&&target)mode='blank';}
+ cells.push({char:entry.word[i],pinyin:syllables[i]||'',target,mode,styles,mapping:target?cfg.mapping:undefined,showZhuyin:options.showZhuyin,...cfg.characters?.[i],...cfg.cells?.[`${n}:${i}`],entryId:entry.id,repeat:n,charIndex:i,key:`${n}:${i}`});}return cells;
 }
 export function orderedBookEntries(all,selected){const lookup=new Map(all.map(e=>[e.id,e]));return [...new Set(selected)].map(id=>lookup.get(id)).filter(Boolean);}
 export function bookCellLocation(plan,entryId,repeat,charIndex){
