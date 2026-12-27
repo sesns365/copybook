@@ -73,7 +73,7 @@ describe('學習單文件與排版', () => {
   });
 });
 
-describe('114 學年度下學期教材', () => {
+describe('115 學年度下學期教材', () => {
   it('三家出版社一到六年級下學期都有課次，注音音節數與語詞字數一致', async () => {
     const {BOOKS, getLessonMeta} = await import('../src/app/curriculum-source');
     const source = (await import('../src/app/curriculum-source')).default as Record<string, any[]>;
@@ -91,5 +91,21 @@ describe('114 學年度下學期教材', () => {
         }
       }
     }
+  });
+
+  it('115 版課名與語詞已更新，每個語詞的編號不重複，沿用的語詞保留原編號', async () => {
+    const {curriculumEntries} = await import('../src/app/curriculum-settings');
+    const {getLessonMeta} = await import('../src/app/curriculum-source');
+    expect(getLessonMeta('kangxuan-6b_L04')?.title).toBe('過故人莊');
+    expect(new Set(curriculumEntries.map(e => e.id)).size).toBe(curriculumEntries.length);
+    const l = curriculumEntries.filter(e => e.lesson === 'kangxuan-6b_L04').map(e => e.word);
+    expect(l).toContain('茱萸');
+    expect(l).not.toContain('漂泊');
+  });
+  it('下學期每個語詞的字都有筆畫資料', async () => {
+    const {curriculumEntries} = await import('../src/app/curriculum-settings');
+    const counts = (await import('../src/app/stroke-counts.json')).default as Record<string, number>;
+    const missing = curriculumEntries.filter(e => e.bookId.endsWith('b')).flatMap(e => [...e.word]).filter(c => !counts[c]);
+    expect([...new Set(missing)]).toEqual([]);
   });
 });

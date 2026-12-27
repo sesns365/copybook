@@ -1,7 +1,8 @@
 import source,{LESSON_META,getLessonMeta,isCustomLesson,customLessonMap} from './curriculum-source';
-export const curriculumEntries=Object.entries(source).flatMap(([lesson,entries])=>entries.map((entry,index)=>({...entry,bookId:LESSON_META[lesson].bookId,id:lesson+'|'+index,lesson,character:entry.word[entry.targetIdx]})));
+// key：教材改版時保留原語詞的編號，新語詞往後編，老師已存的學習單才不會對到別的語詞。
+export const curriculumEntries=Object.entries(source).flatMap(([lesson,entries])=>entries.map((entry,index)=>({...entry,bookId:LESSON_META[lesson].bookId,id:lesson+'|'+(entry.key??index),lesson,character:entry.word[entry.targetIdx]})));
 export function teachingCurriculum(overrides:Record<string,any>={},customEntries:Record<string,any>={},includeDisabled=false,customLessons?:Record<string,any>){
- const lessons=Object.fromEntries(Object.entries(source).map(([lesson,entries])=>[lesson,entries.map((entry,index)=>({...entry,bookId:LESSON_META[lesson].bookId,...overrides[lesson+'|'+index],id:lesson+'|'+index,lesson,character:entry.word[entry.targetIdx]}))]));
+ const lessons=Object.fromEntries(Object.entries(source).map(([lesson,entries])=>[lesson,entries.map((entry,index)=>({...entry,bookId:LESSON_META[lesson].bookId,...overrides[lesson+'|'+(entry.key??index)],id:lesson+'|'+(entry.key??index),lesson,character:entry.word[entry.targetIdx]}))]));
  for(const [id,lesson]of Object.entries(customLessons||{})){if(lesson.deleted)delete lessons[id];else lessons[id]=[];}
  for(const e of Object.values(customEntries))if(isCustomLesson(e.lesson)&&(!customLessons||customLessons[e.lesson]&&!customLessons[e.lesson].deleted))lessons[e.lesson]??=[];
  for(const [id,e] of Object.entries(customEntries))if(lessons[e.lesson]&&(includeDisabled||e.enabled!==false))lessons[e.lesson].push({...e,id,bookId:getLessonMeta(e.lesson)!.bookId,character:e.word[e.targetIdx],source:'teacher'});

@@ -679,7 +679,7 @@ export default function SimpleCopybook({onAdvanced, onRegister}) {
           <div><dt className="font-bold">簡易模式和進階模式有什麼不同？</dt><dd>簡易模式照 4 個步驟就能印，適合大部分情況。進階模式可以拖曳語詞位置、逐格調整提示，並儲存好幾份學習單。切到進階模式時，簡易模式的語詞和設定會自動帶過去並儲存；在進階模式的修改不會回到簡易模式。</dd></div>
           <div><dt className="font-bold">想讓每個學生拿到不同難度？</dt><dd>第 3 步打開「更多設定」，選「A、B 兩版」或「A、B、C 三版」，每一版各選練習方式，再依學生程度發下不同版本。</dd></div>
           <div><dt className="font-bold">只有手機可以用嗎？</dt><dd>可以。按「下載 PDF」存到手機，再用印表機 App 或傳到電腦列印。</dd></div>
-          <div><dt className="font-bold">目前有哪些教材？</dt><dd>南一、康軒、翰林一到六年級，上學期和下學期（114 學年度）都有。課本沒有的語詞，可以到進階模式用「自己輸入語詞」。</dd></div>
+          <div><dt className="font-bold">目前有哪些教材？</dt><dd>南一、康軒、翰林一到六年級，上學期和下學期（115 學年度）都有。課本沒有的語詞，可以到進階模式用「自己輸入語詞」。</dd></div>
         </dl>
       </details>
       <div className="rounded-2xl border border-dashed bg-white p-4 text-[15px] text-slate-600 space-y-2">
